@@ -14,8 +14,21 @@ export class CardFactory {
     card.paddingBottom = 12;
     card.paddingLeft = 12;
     card.itemSpacing = 8;
+    card.cornerRadius = 12;
+    card.strokes = [
+      {
+        type: "SOLID",
+        color: { r: 0.85, g: 0.88, b: 0.92 },
+      },
+    ];
+    card.fills = [
+      {
+        type: "SOLID",
+        color: { r: 0.98, g: 0.99, b: 1 },
+      },
+    ];
 
-    card.appendChild(TextFactory.create(comment.user.handle, 14));
+    card.appendChild(TextFactory.create(comment.user.handle, 14, true));
     card.appendChild(TextFactory.create(comment.message, 12));
     card.appendChild(
       TextFactory.create(
