@@ -1,11 +1,12 @@
 {
   "name": "commentToCard",
-  "id": "comment-to-card",
+  "id": "1661959125165253867",
   "api": "1.0.0",
   "editorType": ["figma"],
   "main": "dist/code.js",
   "ui": "dist/ui.html",
   "networkAccess": {
     "allowedDomains": ["https://api.figma.com"]
-  }
+  },
+  "documentAccess": "dynamic-page"
 }

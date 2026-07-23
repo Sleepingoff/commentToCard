@@ -1,6 +1,6 @@
 export class SettingsService {
   private readonly patKey = "pat";
-  private readonly fileUrlKey = "fileUrl";
+  private readonly fileKeyKey = "fileKey";
 
   async getPat(): Promise<string> {
     const token = await figma.clientStorage.getAsync(this.patKey);
@@ -8,14 +8,14 @@ export class SettingsService {
     return token || "";
   }
 
-  async getFileUrl(): Promise<string> {
-    const fileUrl = await figma.clientStorage.getAsync(this.fileUrlKey);
+  async getFileKey(): Promise<string> {
+    const fileKey = await figma.clientStorage.getAsync(this.fileKeyKey);
 
-    return fileUrl || "";
+    return fileKey || "";
   }
 
-  async saveSettings(token: string, fileUrl: string): Promise<void> {
+  async saveSettings(token: string, fileKey: string): Promise<void> {
     await figma.clientStorage.setAsync(this.patKey, token);
-    await figma.clientStorage.setAsync(this.fileUrlKey, fileUrl);
+    await figma.clientStorage.setAsync(this.fileKeyKey, fileKey);
   }
 }
