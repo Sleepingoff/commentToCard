@@ -1,9 +1,11 @@
+import { CardFactory } from "./factories/CardFactory";
 import { ReviewFactory } from "./factories/ReviewFactory";
 import { CommentFilterService } from "./services/CommentFilterService";
 import { CommentService } from "./services/CommentService";
 import { SelectionService } from "./services/SelectionService";
 import { SettingsService } from "./services/SettingsService";
 import { MessageType } from "./types/message";
+import { loadFonts } from "./utils/fonts";
 
 figma.showUI(__html__, {
   width: 420,
@@ -40,7 +42,13 @@ figma.ui.onmessage = async (msg) => {
       const selectedNode = selectionService.getSelectedNode();
       const rect = selectionService.getNodeRect(selectedNode);
       const filteredComments = commentFilterService.filterInRect(comments, rect);
+      await loadFonts();
+
       const review = ReviewFactory.create();
+
+      filteredComments.forEach((comment) => {
+        review.appendChild(CardFactory.create(comment));
+      });
 
       review.x = rect.x + rect.width + 100;
       review.y = rect.y;
