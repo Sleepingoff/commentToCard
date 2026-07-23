@@ -2,7 +2,6 @@
   "name": "commentToCard",
   "id": "comment-to-card",
   "api": "1.0.0",
-  "enablePrivatePluginApi": true,
   "editorType": ["figma"],
   "main": "dist/code.js",
   "ui": "dist/ui.html",

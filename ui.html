@@ -208,13 +208,25 @@
           <input id="token" placeholder="figd_xxxxxxxxx" />
         </div>
 
+        <div class="field" style="margin-top: 14px">
+          <div class="field-label">
+            <strong>Figma File URL</strong>
+            <span>Share link or file key</span>
+          </div>
+
+          <input
+            id="file-url"
+            placeholder="https://www.figma.com/design/..."
+          />
+        </div>
+
         <p class="helper">
-          The token is stored locally in the plugin settings and reused for future
-          review generation.
+          Save your own PAT and the current file URL. This public-compatible flow
+          avoids private plugin APIs and works better for Community distribution.
         </p>
 
         <div class="actions">
-          <button id="save" class="button-secondary">Save Token</button>
+          <button id="save" class="button-secondary">Save Settings</button>
           <button id="generate" class="button-primary">Generate Review Card</button>
         </div>
 
