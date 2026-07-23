@@ -12,6 +12,14 @@ export class CardFactory {
   private static readonly previewWidth = 280;
   private static readonly bubbleWidth = 240;
   private static readonly boardGap = 88;
+  private static readonly accentColors: RGB[] = [
+    { r: 0.2, g: 0.81, b: 0.62 },
+    { r: 0.24, g: 0.56, b: 0.98 },
+    { r: 0.98, g: 0.57, b: 0.22 },
+    { r: 0.91, g: 0.32, b: 0.43 },
+    { r: 0.52, g: 0.41, b: 0.94 },
+    { r: 0.12, g: 0.69, b: 0.71 },
+  ];
 
   static create(
     title: string,
@@ -72,10 +80,11 @@ export class CardFactory {
     const previewMetrics = this.getPreviewMetrics(rect);
     const preview = this.createPreview(image, previewMetrics);
     const bubbleX = previewMetrics.width + this.boardGap;
-    const yPositions = comments.map((comment, index) =>
-      this.getBubbleY(comment.position, rect, previewMetrics, index, comments.length)
+    const bubbles = comments.map((comment, index) =>
+      this.createCommentBubble(comment, index + 1)
     );
-    const boardHeight = this.getBoardHeight(previewMetrics.height, yPositions);
+    const yPositions = this.getBubbleLayout(comments, bubbles, rect, previewMetrics);
+    const boardHeight = this.getBoardHeight(previewMetrics.height, yPositions, bubbles);
 
     board.layoutMode = "NONE";
     board.clipsContent = false;
@@ -94,7 +103,7 @@ export class CardFactory {
         rect,
         previewMetrics,
         index + 1,
-        preview.y
+        index
       );
 
       if (comment.region) {
@@ -103,14 +112,15 @@ export class CardFactory {
             comment.region,
             rect,
             previewMetrics.width,
-            previewMetrics.height
+            previewMetrics.height,
+            index
           )
         );
       }
 
       preview.appendChild(marker);
 
-      const bubble = this.createCommentBubble(comment, index + 1);
+      const bubble = bubbles[index];
       bubble.x = bubbleX;
       bubble.y = yPositions[index];
       board.appendChild(bubble);
@@ -119,7 +129,8 @@ export class CardFactory {
         previewMetrics.width,
         preview.y + marker.y + marker.height / 2,
         bubbleX,
-        bubble.y + bubble.height / 2
+        bubble.y + bubble.height / 2,
+        index
       );
       board.appendChild(connector);
     });
@@ -149,15 +160,18 @@ export class CardFactory {
     rect: NodeRect,
     metrics: PreviewMetrics,
     index: number,
-    previewOffsetY: number
+    colorIndex: number
   ): FrameNode {
     const markerSize = 22;
     const relativeX = (position.x - rect.x) / rect.width;
     const relativeY = (position.y - rect.y) / rect.height;
     const marker = figma.createFrame();
+    const accentColor = this.getAccentColor(colorIndex);
 
     marker.resize(markerSize, markerSize);
     marker.cornerRadius = markerSize / 2;
+    marker.primaryAxisSizingMode = "FIXED";
+    marker.counterAxisSizingMode = "FIXED";
     marker.x = Math.min(
       Math.max(relativeX * metrics.width - markerSize / 2, 0),
       metrics.width - markerSize
@@ -172,7 +186,7 @@ export class CardFactory {
     marker.fills = [
       {
         type: "SOLID",
-        color: { r: 0.28, g: 0.33, b: 0.43 },
+        color: accentColor,
       },
     ];
     marker.strokes = [
@@ -182,7 +196,14 @@ export class CardFactory {
       },
     ];
     marker.strokeWeight = 2;
-    marker.appendChild(TextFactory.create(String(index), 11, true));
+    const numberText = TextFactory.create(String(index), 11, true);
+    numberText.fills = [
+      {
+        type: "SOLID",
+        color: { r: 1, g: 1, b: 1 },
+      },
+    ];
+    marker.appendChild(numberText);
 
     return marker;
   }
@@ -191,9 +212,11 @@ export class CardFactory {
     region: CommentRegion,
     rect: NodeRect,
     previewWidth: number,
-    previewHeight: number
+    previewHeight: number,
+    colorIndex: number
   ): RectangleNode {
     const outline = figma.createRectangle();
+    const accentColor = this.getAccentColor(colorIndex);
     const x = ((region.x - rect.x) / rect.width) * previewWidth;
     const y = ((region.y - rect.y) / rect.height) * previewHeight;
     const width = (region.width / rect.width) * previewWidth;
@@ -206,7 +229,7 @@ export class CardFactory {
     outline.strokes = [
       {
         type: "SOLID",
-        color: { r: 0.28, g: 0.33, b: 0.43 },
+        color: accentColor,
       },
     ];
     outline.strokeWeight = 2;
@@ -220,9 +243,11 @@ export class CardFactory {
     previewWidth: number,
     startY: number,
     bubbleX: number,
-    endY: number
+    endY: number,
+    colorIndex: number
   ): VectorNode {
     const line = figma.createVector();
+    const accentColor = this.getAccentColor(colorIndex);
     const startX = previewWidth;
     const endX = bubbleX;
     const midX = startX + 28;
@@ -237,7 +262,7 @@ export class CardFactory {
     line.strokes = [
       {
         type: "SOLID",
-        color: { r: 0.33, g: 0.39, b: 0.49 },
+        color: accentColor,
       },
     ];
     line.strokeWeight = 2;
@@ -289,22 +314,31 @@ export class CardFactory {
 
     badge.resize(32, 32);
     badge.cornerRadius = 16;
+    badge.primaryAxisSizingMode = "FIXED";
+    badge.counterAxisSizingMode = "FIXED";
     badge.layoutMode = "HORIZONTAL";
     badge.primaryAxisAlignItems = "CENTER";
     badge.counterAxisAlignItems = "CENTER";
     badge.fills = [
       {
         type: "SOLID",
-        color: { r: 0.2, g: 0.81, b: 0.62 },
+        color: this.getAccentColor(index - 1),
       },
     ];
-    badge.appendChild(TextFactory.create(String(index), 12, true));
+    const badgeText = TextFactory.create(String(index), 12, true);
+    badgeText.fills = [
+      {
+        type: "SOLID",
+        color: { r: 1, g: 1, b: 1 },
+      },
+    ];
+    badge.appendChild(badgeText);
 
     content.layoutMode = "VERTICAL";
     content.primaryAxisSizingMode = "AUTO";
-    content.counterAxisSizingMode = "FIXED";
+    content.counterAxisSizingMode = "AUTO";
     content.itemSpacing = 4;
-    content.resize(this.bubbleWidth - 74, 1);
+    content.resize(this.bubbleWidth - 74, content.height || 1);
     content.fills = [];
     content.appendChild(
       TextFactory.create(
@@ -323,6 +357,7 @@ export class CardFactory {
 
     bubble.appendChild(badge);
     bubble.appendChild(content);
+    bubble.resize(this.bubbleWidth, Math.max(76, content.height + 28));
 
     return bubble;
   }
@@ -347,24 +382,43 @@ export class CardFactory {
     };
   }
 
-  private static getBubbleY(
-    position: CommentPoint,
+  private static getBubbleLayout(
+    comments: PositionedComment[],
+    bubbles: FrameNode[],
     rect: NodeRect,
-    metrics: PreviewMetrics,
-    index: number,
-    count: number
-  ): number {
-    const relativeY = (position.y - rect.y) / rect.height;
-    const alignedY = relativeY * metrics.height - 44;
-    const stagger = count > 1 ? index * 10 : 0;
+    metrics: PreviewMetrics
+  ): number[] {
+    const desired = comments.map(({ position }, index) => {
+      const relativeY = (position.y - rect.y) / rect.height;
 
-    return Math.max(0, alignedY + stagger);
+      return Math.max(0, relativeY * metrics.height - bubbles[index].height / 2);
+    });
+    const placed: number[] = [];
+    const gap = 18;
+
+    for (let index = 0; index < desired.length; index += 1) {
+      const previousBottom =
+        index === 0 ? 0 : placed[index - 1] + bubbles[index - 1].height + gap;
+      placed.push(Math.max(desired[index], previousBottom));
+    }
+
+    return placed;
   }
 
-  private static getBoardHeight(previewHeight: number, yPositions: number[]): number {
+  private static getBoardHeight(
+    previewHeight: number,
+    yPositions: number[],
+    bubbles: FrameNode[]
+  ): number {
     const lastBubbleBottom =
-      yPositions.length > 0 ? Math.max(...yPositions) + 96 : previewHeight;
+      yPositions.length > 0
+        ? Math.max(...yPositions.map((y, index) => y + bubbles[index].height))
+        : previewHeight;
 
     return Math.max(previewHeight, lastBubbleBottom);
+  }
+
+  private static getAccentColor(index: number): RGB {
+    return this.accentColors[index % this.accentColors.length];
   }
 }
