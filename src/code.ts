@@ -1,12 +1,9 @@
-import { CardFactory } from "./factories/CardFactory";
-import { ReviewFactory } from "./factories/ReviewFactory";
 import { CommentFilterService } from "./services/CommentFilterService";
-import { CommentService } from "./services/CommentService";
+import { ReviewCreationService } from "./services/ReviewCreationService";
 import { SelectionService } from "./services/SelectionService";
 import { SettingsService } from "./services/SettingsService";
 import { ScreenshotService } from "./services/ScreenshotService";
 import { MessageType } from "./types/message";
-import { loadFonts } from "./utils/fonts";
 
 figma.showUI(__html__, {
   width: 420,
@@ -17,6 +14,11 @@ figma.showUI(__html__, {
 loadToken();
 
 const settingsService = new SettingsService();
+const reviewCreationService = new ReviewCreationService(
+  new SelectionService(),
+  new CommentFilterService(),
+  new ScreenshotService()
+);
 
 figma.ui.onmessage = async (msg) => {
   switch (msg.type) {
@@ -36,31 +38,7 @@ figma.ui.onmessage = async (msg) => {
         return;
       }
 
-      const commentService = new CommentService(token);
-      const comments = await commentService.getComments(figma.fileKey!);
-      const selectionService = new SelectionService();
-      const commentFilterService = new CommentFilterService();
-      const screenshotService = new ScreenshotService();
-      const selectedNode = selectionService.getSelectedNode();
-      const rect = selectionService.getNodeRect(selectedNode);
-      const filteredComments = commentFilterService.filterInRect(comments, rect);
-      await loadFonts();
-
-      const review = ReviewFactory.create();
-      const image = await screenshotService.createImage(selectedNode);
-
-      filteredComments.forEach((comment) => {
-        review.appendChild(CardFactory.create(comment, image, rect));
-      });
-
-      review.x = rect.x + rect.width + 100;
-      review.y = rect.y;
-
-      figma.viewport.scrollAndZoomIntoView([selectedNode, review]);
-
-      figma.notify(
-        `${comments.length}개 중 ${filteredComments.length}개의 댓글이 선택 영역 안에 있습니다.`
-      );
+      await reviewCreationService.create(token, figma.fileKey!);
       break;
   }
 };
