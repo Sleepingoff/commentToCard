@@ -1,3 +1,4 @@
+import { CommentFilterService } from "./services/CommentFilterService";
 import { CommentService } from "./services/CommentService";
 import { SelectionService } from "./services/SelectionService";
 import { SettingsService } from "./services/SettingsService";
@@ -34,13 +35,13 @@ figma.ui.onmessage = async (msg) => {
       const commentService = new CommentService(token);
       const comments = await commentService.getComments(figma.fileKey!);
       const selectionService = new SelectionService();
+      const commentFilterService = new CommentFilterService();
       const selectedNode = selectionService.getSelectedNode();
       const rect = selectionService.getNodeRect(selectedNode);
+      const filteredComments = commentFilterService.filterInRect(comments, rect);
 
       figma.notify(
-        `${comments.length}개의 댓글을 불러왔고, ${Math.round(rect.width)}x${Math.round(
-          rect.height
-        )} 영역을 선택했습니다.`
+        `${comments.length}개 중 ${filteredComments.length}개의 댓글이 선택 영역 안에 있습니다.`
       );
       break;
   }
