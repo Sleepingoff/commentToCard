@@ -2,7 +2,9 @@ export class SettingsService {
   private readonly patKey = "pat";
 
   async getPat(): Promise<string> {
-    return (await figma.clientStorage.getAsync(this.patKey)) ?? "";
+    const token = await figma.clientStorage.getAsync(this.patKey);
+
+    return token || "";
   }
 
   async savePat(token: string): Promise<void> {

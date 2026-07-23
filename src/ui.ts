@@ -1,42 +1,61 @@
-import { MessageType } from "./types/message";
+const MessageType = {
+  SAVE_TOKEN: "SAVE_TOKEN",
+  TOKEN_LOADED: "TOKEN_LOADED",
+  CREATE_CARD: "CREATE_CARD",
+} as const;
 
-const tokenInput = document.getElementById("token") as HTMLInputElement;
+window.addEventListener("DOMContentLoaded", () => {
+  const tokenInput = document.getElementById("token");
+  const saveButton = document.getElementById("save");
+  const generateButton = document.getElementById("generate");
 
-const saveButton = document.getElementById("save")!;
+  if (
+    !(tokenInput instanceof HTMLInputElement) ||
+    !(saveButton instanceof HTMLButtonElement) ||
+    !(generateButton instanceof HTMLButtonElement)
+  ) {
+    console.error("UI elements are not available");
 
-const generateButton = document.getElementById("generate")!;
-
-saveButton.onclick = () => {
-  parent.postMessage(
-    {
-      pluginMessage: {
-        type: MessageType.SAVE_TOKEN,
-
-        payload: tokenInput.value,
-      },
-    },
-    "*"
-  );
-};
-
-generateButton.onclick = () => {
-  parent.postMessage(
-    {
-      pluginMessage: {
-        type: MessageType.CREATE_CARD,
-      },
-    },
-    "*"
-  );
-};
-
-window.onmessage = (event) => {
-  const msg = event.data.pluginMessage;
-
-  switch (msg.type) {
-    case MessageType.TOKEN_LOADED:
-      tokenInput.value = msg.payload;
-
-      break;
+    return;
   }
-};
+
+  saveButton.addEventListener("click", () => {
+    console.log("save");
+    parent.postMessage(
+      {
+        pluginMessage: {
+          type: MessageType.SAVE_TOKEN,
+
+          payload: tokenInput.value,
+        },
+      },
+      "*"
+    );
+  });
+
+  generateButton.addEventListener("click", () => {
+    parent.postMessage(
+      {
+        pluginMessage: {
+          type: MessageType.CREATE_CARD,
+        },
+      },
+      "*"
+    );
+  });
+
+  window.onmessage = (event) => {
+    const msg = event.data?.pluginMessage;
+
+    if (!msg?.type) {
+      return;
+    }
+
+    switch (msg.type) {
+      case MessageType.TOKEN_LOADED:
+        tokenInput.value = msg.payload ?? "";
+
+        break;
+    }
+  };
+});

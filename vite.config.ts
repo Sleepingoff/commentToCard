@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  base: "./",
   build: {
     outDir: "dist",
     emptyOutDir: true,
@@ -8,7 +9,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         code: "src/code.ts",
-        ui: "src/ui.html",
+        ui: "ui.html",
       },
 
       output: {

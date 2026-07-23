@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "vite build --watch",
-    "build": "vite build"
+    "dev": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs"
   },
   "devDependencies": {
     "@figma/plugin-typings": "^1.116.0",

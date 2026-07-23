@@ -10,7 +10,7 @@ export class SelectionService {
     const [selectedNode] = figma.currentPage.selection;
 
     if (!selectedNode) {
-      throw new Error("Frame 또는 Section을 선택하세요.");
+      throw new Error("댓글 기준이 될 레이어를 하나 선택하세요.");
     }
 
     return selectedNode;
@@ -18,7 +18,7 @@ export class SelectionService {
 
   getNodeRect(node: SceneNode): NodeRect {
     if (!("absoluteRenderBounds" in node) || !node.absoluteRenderBounds) {
-      throw new Error("선택한 노드의 경계를 계산할 수 없습니다.");
+      throw new Error("선택한 레이어의 화면 경계를 계산할 수 없습니다.");
     }
 
     return {
