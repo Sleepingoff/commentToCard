@@ -344,14 +344,24 @@ export class CardFactory {
       TextFactory.create(
         positionedComment.comment.user.handle || `Comment ${index}`,
         13,
-        true
+        true,
+        this.bubbleWidth - 74
       )
     );
-    content.appendChild(TextFactory.create(positionedComment.comment.message, 12));
+    content.appendChild(
+      TextFactory.create(
+        positionedComment.comment.message,
+        12,
+        false,
+        this.bubbleWidth - 74
+      )
+    );
     content.appendChild(
       TextFactory.create(
         this.getMetaText(positionedComment.position, positionedComment.region),
-        10
+        10,
+        false,
+        this.bubbleWidth - 74
       )
     );
 

@@ -11,7 +11,7 @@ The plugin reads comments from the Figma REST API, matches them to the selected 
 
 ## What It Does
 
-- Saves a Figma Personal Access Token locally with `clientStorage`
+- Saves a Figma Personal Access Token and file URL locally with `clientStorage`
 - Loads file comments through the Figma REST API
 - Resolves both point comments and region comments
 - Filters comments that belong to the selected layer area
@@ -23,7 +23,7 @@ The plugin reads comments from the Figma REST API, matches them to the selected 
 Current implementation includes:
 
 - plugin UI for token input and review generation
-- local PAT storage
+- local PAT and file URL storage
 - comment fetching
 - layer-based selection and filtering
 - screenshot preview generation
@@ -52,10 +52,21 @@ The build outputs:
 ## Usage
 
 1. Create a Figma Personal Access Token with `file_comments:read`.
-2. Load the plugin in Figma.
-3. Save the token in the plugin UI.
-4. Select a layer on the canvas.
-5. Run `Generate Review`.
+2. Copy the shareable Figma file URL for the file you want to review.
+3. Load the plugin in Figma.
+4. Save the token and file URL in the plugin UI.
+5. Select a layer on the canvas.
+6. Run `Generate Review`.
+
+## Community Compatibility
+
+This version is structured to be compatible with public Community distribution:
+
+- it does not rely on `enablePrivatePluginApi`
+- it does not require `figma.fileKey`
+- it uses a user-provided Figma file URL or file key instead
+
+For a more polished public product, the next step would be replacing PAT-based auth with an OAuth app flow.
 
 ## Open Source
 

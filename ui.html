@@ -83,6 +83,25 @@
         line-height: 1.5;
       }
 
+      .hero-meta {
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 10px;
+        border-radius: 999px;
+        background: rgba(34, 195, 143, 0.12);
+        color: #178461;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
       .content {
         padding: 18px;
       }
@@ -105,6 +124,11 @@
       }
 
       .field-label span {
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .field-hint {
         color: var(--muted);
         font-size: 11px;
       }
@@ -176,6 +200,13 @@
         box-shadow: 0 12px 24px rgba(34, 195, 143, 0.24);
       }
 
+      button:disabled {
+        cursor: not-allowed;
+        transform: none;
+        opacity: 0.5;
+        box-shadow: none;
+      }
+
       .footer {
         margin-top: 14px;
         padding-top: 14px;
@@ -196,6 +227,9 @@
           Turn the comments inside a selected layer into one connected review card
           with markers, dashed regions, and linked notes.
         </p>
+        <div class="hero-meta">
+          <span class="status-badge" id="status">Needs setup</span>
+        </div>
       </section>
 
       <section class="content">
@@ -206,15 +240,29 @@
           </div>
 
           <input id="token" placeholder="figd_xxxxxxxxx" />
+          <span class="field-hint" id="token-hint">PAT required</span>
+        </div>
+
+        <div class="field" style="margin-top: 14px">
+          <div class="field-label">
+            <strong>Figma File URL</strong>
+            <span>Paste once, reuse later</span>
+          </div>
+
+          <input
+            id="file-url"
+            placeholder="https://www.figma.com/design/..."
+          />
+          <span class="field-hint" id="file-hint">Paste a share link or file key</span>
         </div>
 
         <p class="helper">
-          The token is stored locally in the plugin settings and reused for future
-          review generation.
+          You can paste either a full Figma share link or just the file key. Generate
+          also saves the latest valid inputs automatically.
         </p>
 
         <div class="actions">
-          <button id="save" class="button-secondary">Save Token</button>
+          <button id="save" class="button-secondary">Save Settings</button>
           <button id="generate" class="button-primary">Generate Review Card</button>
         </div>
 
