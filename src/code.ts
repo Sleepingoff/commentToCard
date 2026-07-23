@@ -12,7 +12,7 @@ const MessageType = {
 
 figma.showUI(__html__, {
   width: 520,
-  height: 560,
+  height: 510,
 });
 
 const settingsService = new SettingsService();
