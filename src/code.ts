@@ -1,3 +1,4 @@
+import { SettingsService } from "./services/SettingsService";
 import { MessageType } from "./types/message";
 
 figma.showUI(__html__, {
@@ -8,14 +9,12 @@ figma.showUI(__html__, {
 
 loadToken();
 
+const settingsService = new SettingsService();
+
 figma.ui.onmessage = async (msg) => {
   switch (msg.type) {
     case MessageType.SAVE_TOKEN:
-      await figma.clientStorage.setAsync(
-        "pat",
-
-        msg.payload
-      );
+      await settingsService.savePat(msg.payload);
 
       figma.notify("Saved");
 
@@ -23,17 +22,15 @@ figma.ui.onmessage = async (msg) => {
 
     case MessageType.CREATE_CARD:
       figma.notify("Create Review");
-
       break;
   }
 };
 
 async function loadToken() {
-  const token = await figma.clientStorage.getAsync("pat");
+  const token = await settingsService.getPat();
 
   figma.ui.postMessage({
     type: MessageType.TOKEN_LOADED,
-
-    payload: token ?? "",
+    payload: token,
   });
 }
