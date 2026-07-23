@@ -1,3 +1,4 @@
+import { CommentService } from "./services/CommentService";
 import { SettingsService } from "./services/SettingsService";
 import { MessageType } from "./types/message";
 
@@ -21,7 +22,18 @@ figma.ui.onmessage = async (msg) => {
       break;
 
     case MessageType.CREATE_CARD:
-      figma.notify("Create Review");
+      const token = await settingsService.getPat();
+
+      if (!token) {
+        figma.notify("PAT를 먼저 입력하세요.");
+
+        return;
+      }
+
+      const commentService = new CommentService(token);
+      const comments = await commentService.getComments(figma.fileKey!);
+
+      figma.notify(`${comments.length}개의 댓글을 불러왔습니다.`);
       break;
   }
 };
