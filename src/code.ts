@@ -1,3 +1,4 @@
+import { ReviewFactory } from "./factories/ReviewFactory";
 import { CommentFilterService } from "./services/CommentFilterService";
 import { CommentService } from "./services/CommentService";
 import { SelectionService } from "./services/SelectionService";
@@ -39,6 +40,12 @@ figma.ui.onmessage = async (msg) => {
       const selectedNode = selectionService.getSelectedNode();
       const rect = selectionService.getNodeRect(selectedNode);
       const filteredComments = commentFilterService.filterInRect(comments, rect);
+      const review = ReviewFactory.create();
+
+      review.x = rect.x + rect.width + 100;
+      review.y = rect.y;
+
+      figma.viewport.scrollAndZoomIntoView([selectedNode, review]);
 
       figma.notify(
         `${comments.length}개 중 ${filteredComments.length}개의 댓글이 선택 영역 안에 있습니다.`
