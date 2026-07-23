@@ -4,6 +4,7 @@ import { CommentFilterService } from "./services/CommentFilterService";
 import { CommentService } from "./services/CommentService";
 import { SelectionService } from "./services/SelectionService";
 import { SettingsService } from "./services/SettingsService";
+import { ScreenshotService } from "./services/ScreenshotService";
 import { MessageType } from "./types/message";
 import { loadFonts } from "./utils/fonts";
 
@@ -39,15 +40,17 @@ figma.ui.onmessage = async (msg) => {
       const comments = await commentService.getComments(figma.fileKey!);
       const selectionService = new SelectionService();
       const commentFilterService = new CommentFilterService();
+      const screenshotService = new ScreenshotService();
       const selectedNode = selectionService.getSelectedNode();
       const rect = selectionService.getNodeRect(selectedNode);
       const filteredComments = commentFilterService.filterInRect(comments, rect);
       await loadFonts();
 
       const review = ReviewFactory.create();
+      const image = await screenshotService.createImage(selectedNode);
 
       filteredComments.forEach((comment) => {
-        review.appendChild(CardFactory.create(comment));
+        review.appendChild(CardFactory.create(comment, image, rect));
       });
 
       review.x = rect.x + rect.width + 100;
